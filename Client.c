@@ -19,7 +19,7 @@
 // define some constants 
 #define MAX 256
 #define SERVER_HOST "localhost"
-#define SERVER_IP "172.28.103.78" //"127.0.0.1" $hostname -I
+#define SERVER_IP "127.0.0.1" //"127.0.0.1" $hostname -I
 #define BUFLEN 256
 #define SERVER_PORT 1234
 
@@ -31,23 +31,38 @@ int client_init();
 
 int main (void)
 {
-  int n;
-  char line[MAX], ans[MAX];
+  int n, number, k;
+  char line[MAX], *bank;
+  char accountnumber[MAX] = {0};
   client_init();
-  while (strcmp(line,"quit")) // processing loop
+
+   printf("Enter account number: ");
+    fgets(accountnumber, sizeof(accountnumber), stdin);
+    accountnumber[strlen(accountnumber)-1] = 0; //remove the \n
+    k = write(sock, accountnumber, MAX); 
+
+  do
   {
-    printf("input a line\n");
+    printf("Enter command (withdraw <amount>, deposit <amount>, balance, exit): ");
     bzero(line, MAX);
     fgets(line, MAX, stdin);
     line[strlen(line)-1] = 0; //remove the \n
     n = write(sock, line, MAX);
-    printf("client wrote %s\n", line);
-    n = read(sock, ans, MAX);
-    printf("client read %s\n", ans);
-  }
-  
+
+    if (strcmp(line, "exit") == 0) {
+        printf("Exiting client.\n");
+        break;
+    }
+
+    bzero(line, MAX);
+    n = read(sock, line, MAX);
+    printf("%s\n", line);
+
+  } while (1);
+  close(sock);
   return 0;
 }
+
 
 int client_init()
 {
@@ -56,18 +71,21 @@ int client_init()
   if (sock < 0)
   {
     printf("socket call failed\n");
+    return -1;
   }
   printf("fill server address with host IP and Port number\n");
   server_addr.sin_family = AF_INET;
-  server_addr.sin_addr.s_addr = htonl(INADDR_ANY);
+  server_addr.sin_addr.s_addr = inet_addr(SERVER_IP);
   server_addr.sin_port = htons(SERVER_PORT);
   printf("connect to server");
   r = connect(sock, (struct sockaddr*)&server_addr, sizeof(server_addr));
   if (r<0)
   {
     printf("connect failed\n");
+    return -1;
   }
   printf("connected ok  ...\n");
   
   printf("client init done\n");
+  return 0;
 }
