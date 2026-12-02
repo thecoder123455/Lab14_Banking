@@ -33,7 +33,7 @@ int accountNumber = 0;
 
 typedef struct {
     int accountNumber;
-    double balance;
+    float balance;
 } Account;
 
 int server_init();
@@ -121,18 +121,18 @@ if (strcmp(bank, "withdraw") == 0) {
   if (withdraw(number, currentAccount) == -1) { // Assuming the first account is the one to withdraw from
      snprintf(response, MAX, "Server Response: Insufficient funds\n");
   } else {
-       snprintf(response, MAX, "Server Response: Withdrawal of %d successful. New balance: %d\n", number, currentAccount->balance);
+       snprintf(response, MAX, "Server Response: Withdrawal of %d successful. New balance: %f\n", number, currentAccount->balance);
         print(currentAccount -> balance, bank, number);
     }
 } else if (strcmp(bank, "deposit") == 0) {
     if (deposit(number, currentAccount) == 0) { // Assuming the first account is the one to deposit into
-        snprintf(response, MAX, "Server Response: Deposit of %d successful. New balance: %d\n", number, currentAccount->balance);
+        snprintf(response, MAX, "Server Response: Deposit of %d successful. New balance: %f\n", number, currentAccount->balance);
          print(currentAccount -> balance, bank, number);
     } else {
         snprintf(response, MAX, "Server Response: Deposit failed\n");
     }
 } else if (strcmp(bank, "balance") == 0) {
-    snprintf(response, MAX, "Server Response: Your balance is: %d\n", currentAccount->balance); // Assuming the first account is the one to check balance for
+    snprintf(response, MAX, "Server Response: Your balance is: %f\n", currentAccount->balance); // Assuming the first account is the one to check balance for
 } else if (strcmp(bank, "exit") == 0) {
     snprintf(response, MAX, "Server Response: Exiting...\n");
     close(csock);
